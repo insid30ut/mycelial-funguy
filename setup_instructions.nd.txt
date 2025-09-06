@@ -1,0 +1,139 @@
+# Mycelial FunGuy - Full Stack Setup Instructions
+
+Transform your static mushroom blog into a full stack CMS with admin capabilities!
+
+## 🚀 Quick Start
+
+### 1. Install Dependencies
+
+```bash
+# Install new dependencies
+npm install @prisma/client prisma bcryptjs jose multer sharp
+npm install -D @types/bcryptjs @types/multer tsx
+
+# Install Prisma CLI globally (optional)
+npm install -g prisma
+```
+
+### 2. Database Setup
+
+**Option A: PostgreSQL (Recommended for production)**
+```bash
+# Install PostgreSQL on your system
+# Create a new database called 'mycelial_funguy'
+
+# Update your .env file:
+echo "DATABASE_URL=\"postgresql://username:password@localhost:5432/mycelial_funguy\"" > .env
+```
+
+**Option B: SQLite (Easy for development)**
+```bash
+# Update your .env file:
+echo "DATABASE_URL=\"file:./dev.db\"" > .env
+
+# Update prisma/schema.prisma:
+# Change provider from "postgresql" to "sqlite"
+```
+
+### 3. Environment Configuration
+
+```bash
+# Copy and edit environment variables
+cp .env.example .env
+
+# Edit .env with your settings:
+# - DATABASE_URL (your database connection)
+# - NEXTAUTH_SECRET (generate a secure random string)
+# - ADMIN_EMAIL (your admin email)
+# - ADMIN_PASSWORD (your admin password)
+```
+
+### 4. Database Migration and Seeding
+
+```bash
+# Generate Prisma client
+npx prisma generate
+
+# Push database schema
+npx prisma db push
+
+# Seed the database with sample data and admin user
+npm run db:seed
+```
+
+### 5. Start Development Server
+
+```bash
+npm run dev
+```
+
+## 🎯 Access Points
+
+- **Website**: http://localhost:3000
+- **Admin Login**: http://localhost:3000/admin/login
+- **Database Studio**: `npx prisma studio` (optional GUI)
+
+## 📁 Project Structure
+
+```
+mycelial-funguy/
+├── app/
+│   ├── admin/                 # Admin dashboard
+│   │   ├── blog/             # Blog management
+│   │   ├── teks/             # Tek management
+│   │   ├── dashboard/        # Main admin dashboard
+│   │   └── login/            # Admin login
+│   ├── api/                  # API routes
+│   │   ├── admin/            # Admin API endpoints
+│   │   └── auth/             # Authentication
+│   └── (your existing pages)
+├── components/
+│   ├── admin/                # Admin-specific components
+│   └── (your existing components)
+├── lib/
+│   ├── auth.ts              # Authentication logic
+│   ├── prisma.ts            # Database client
+│   └── (your existing lib files)
+├── prisma/
+│   └── schema.prisma        # Database schema
+└── scripts/
+    └── seed.ts              # Database seeding
+```
+
+## 🔧 Key Features
+
+### Admin Dashboard
+- **Blog Management**: Create, edit, delete, and publish blog posts
+- **Tek Management**: Manage cultivation techniques with materials lists
+- **Media Library**: Upload and manage images
+- **User Authentication**: Secure admin access
+
+### Content Management
+- **Rich Text Editor**: Markdown support for content creation
+- **Image Upload**: Featured images and media management
+- **Tags System**: Organize content with tags
+- **Status Management**: Draft, published, archived states
+- **SEO Optimization**: Meta descriptions and URL slugs
+
+### Security Features
+- **JWT Authentication**: Secure session management
+- **Password Hashing**: bcrypt password protection
+- **Session Management**: Automatic cleanup of expired sessions
+- **Route Protection**: Admin-only access controls
+
+## 🗃️ Database Schema
+
+The system uses the following main tables:
+- `users` - Admin user accounts
+- `blog_posts` - Blog post content
+- `blog_tags` - Tag system for categorization
+- `teks` - Cultivation technique guides
+- `tek_materials` - Materials lists for techniques
+- `media` - File upload management
+- `sessions` - User session tracking
+
+## 🚀 Deployment Options
+
+### Vercel (Recommended)
+1. Connect your GitHub repository to Vercel
+2. Add environment variables in Vercel dashboar

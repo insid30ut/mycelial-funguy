@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  name         String
+  role         String    @default("admin")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  blogPosts BlogPost[]
+  teks      Tek[]
+  media     Media[]
+  sessions  Session[]
+
+  @@map("users")
+}
+
+model BlogPost {
+  id           Int       @id @default(autoincrement())
+  slug         String    @unique
+  title        String
+  excerpt      String?
+  content      String
+  featuredImage String?  @map("featured_image")
+  author       String    @default("FunGuy")
+  status       String    @default("draft")
+  publishedAt  DateTime? @map("published_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  userId       Int       @map("user_id")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+  tags BlogPostTag[]
+
+  @@map("blog_posts")
+}
+
+model BlogTag {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  posts BlogPostTag[]
+
+  @@map("blog_tags")
+}
+
+model BlogPostTag {
+  blogPostId Int @map("blog_post_id")
+  blogTagId  Int @map("blog_tag_id")
+
+  // Relations
+  blogPost BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  blogTag  BlogTag  @relation(fields: [blogTagId], references: [id], onDelete: Cascade)
+
+  @@id([blogPostId, blogTagId])
+  @@map("blog_post_tags")
+}
+
+model Tek {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  title       String
+  description String?
+  content     String
+  difficulty  String
+  time        String?
+  status      String    @default("draft")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  userId      Int       @map("user_id")
+
+  // Relations
+  user      User          @relation(fields: [userId], references: [id])
+  materials TekMaterial[]
+
+  @@map("teks")
+}
+
+model TekMaterial {
+  id          Int     @id @default(autoincrement())
+  tekId       Int     @map("tek_id")
+  name        String
+  description String?
+  optional    Boolean @default(false)
+  sortOrder   Int     @default(0) @map("sort_order")
+
+  // Relations
+  tek Tek @relation(fields: [tekId], references: [id], onDelete: Cascade)
+
+  @@map("tek_materials")
+}
+
+model Media {
+  id           Int      @id @default(autoincrement())
+  filename     String
+  originalName String   @map("original_name")
+  mimeType     String   @map("mime_type")
+  fileSize     Int      @map("file_size")
+  filePath     String   @map("file_path")
+  altText      String?  @map("alt_text")
+  createdAt    DateTime @default(now()) @map("created_at")
+  userId       Int      @map("user_id")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("media")
+}
+
+model Session {
+  id        String   @id
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
