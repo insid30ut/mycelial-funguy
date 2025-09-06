@@ -1,4 +1,4 @@
-import { compare, hash } from 'bcryptjs';
+import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { prisma } from './prisma';
@@ -14,11 +14,11 @@ export interface SessionUser {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return hash(password, 12);
+  return bcrypt.hash(password, 12);
 }
 
 export async function verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
-  return compare(password, hashedPassword);
+  return bcrypt.compare(password, hashedPassword);
 }
 
 export async function createSession(userId: number): Promise<string> {
