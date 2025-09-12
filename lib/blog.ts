@@ -1,73 +1,49 @@
-import fs from 'fs';
-import path from 'path';
-import matter from 'gray-matter';
-import { remark } from 'remark';
-import html from 'remark-html';
-
-const postsDirectory = path.join(process.cwd(), 'content/blog');
+import { client } from './sanity';
 
 export interface BlogPost {
-  slug: string;
+  _id: string;
   title: string;
-  date: string;
-  content: string;
-  featured_image: string;
-  author: string;
+  slug: {
+    current: string;
+  };
+  author: {
+    name: string;
+    image: any;
+  };
+  featured_image: any;
   excerpt: string;
+  publishedAt: string;
+  body: any; // Portable Text
   tags: string[];
 }
 
-export function getBlogPosts(): BlogPost[] {
-  const fileNames = fs.readdirSync(postsDirectory);
-  const allPostsData = fileNames.map((fileName) => {
-    const slug = fileName.replace(/\.md$/, '');
-    const fullPath = path.join(postsDirectory, fileName);
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
-    const matterResult = matter(fileContents);
+const postFields = `
+  _id,
+  title,
+  slug,
+  "author": author->{name, image},
+  featured_image,
+  excerpt,
+  publishedAt,
+  body,
+  tags
+`;
 
-    return {
-      slug,
-      title: matterResult.data.title,
-      date: matterResult.data.date,
-      content: matterResult.content,
-      featured_image: matterResult.data.featured_image || '/images/general/hero-mushroom-psychedelic.jpg',
-      author: matterResult.data.author || 'Mycelial FunGuy',
-      excerpt: matterResult.data.excerpt || '',
-      tags: matterResult.data.tags || [],
-    };
-  });
-
-  // Sort posts by date in descending order
-  return allPostsData.sort((a, b) => {
-    if (a.date < b.date) {
-      return 1;
-    } else {
-      return -1;
-    }
-  });
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  const posts = await client.fetch<BlogPost[]>(
+    `*[_type == "post"] | order(publishedAt desc) {
+      ${postFields}
+    }`
+  );
+  return posts;
 }
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  const fullPath = path.join(postsDirectory, `${slug}.md`);
-  if (!fs.existsSync(fullPath)) {
-    return undefined;
-  }
-  const fileContents = fs.readFileSync(fullPath, 'utf8');
-  const matterResult = matter(fileContents);
-
-  const processedContent = await remark()
-    .use(html)
-    .process(matterResult.content);
-  const contentHtml = processedContent.toString();
-
-  return {
-    slug,
-    title: matterResult.data.title,
-    date: matterResult.data.date,
-    content: contentHtml,
-    featured_image: matterResult.data.featured_image || '/images/general/hero-mushroom-psychedelic.jpg',
-    author: matterResult.data.author || 'Mycelial FunGuy',
-    excerpt: matterResult.data.excerpt || '',
-    tags: matterResult.data.tags || [],
-  };
+  const post = await client.fetch<BlogPost>(
+    `*[_type == "post" && slug.current == $slug][0] {
+      ${postFields}
+    }`,
+    { slug }
+  );
+  return post;
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import TekCard from "components/TekCard";
-import { getTeks } from "lib/teks";
+import { getTeks, Tek } from "lib/teks";
 
 export default async function TeksListPage() {
 	const teks = await getTeks();
@@ -53,7 +53,7 @@ export default async function TeksListPage() {
 				<div className="space-y-6">
 					{filteredTeks.map((tek) => (
 						<TekCard
-							key={tek.slug}
+							key={tek.slug.current}
 							tek={tek}
 						/>
 					))}

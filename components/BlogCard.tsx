@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { BlogPost } from "lib/blog";
+import { urlFor } from "lib/sanity";
 
 interface BlogCardProps {
 	post: BlogPost;
@@ -18,16 +19,18 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
 		});
 	};
 
+	const imageUrl = post.featured_image ? urlFor(post.featured_image).width(400).height(300).url() : '/images/general/hero-mushroom-psychedelic.jpg';
+
 	return (
 		<Link
-			href={`/blog/${post.slug}`}
+			href={`/blog/${post.slug.current}`}
 			className="block group"
 		>
 			<article className="organic-card p-6 h-full">
 				{/* Featured Image */}
 				<div className="relative overflow-hidden rounded-xl mb-4">
 					<img
-						src={post.featured_image}
+						src={imageUrl}
 						alt={post.title}
 						className="w-full h-48 object-cover hover-lift"
 						loading="lazy"
@@ -48,9 +51,9 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
 
 					{/* Date and Author */}
 					<div className="flex items-center space-x-4 text-sm text-[var(--color-forest-brown)]/70">
-						<time dateTime={post.date}>{formatDate(post.date)}</time>
+						<time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
 						<span>•</span>
-						<span>by {post.author}</span>
+						<span>by {post.author?.name || 'Anonymous'}</span>
 					</div>
 
 					{/* Excerpt */}
@@ -59,6 +62,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
 					</p>
 
 					{/* Tags */}
+                    {post.tags && post.tags.length > 0 && (
 					<div className="flex flex-wrap gap-2 pt-2">
 						{post.tags.slice(0, 3).map((tag) => (
 							<span
@@ -74,6 +78,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
 							</span>
 						)}
 					</div>
+                    )}
 
 					{/* Read More Link */}
 					<div className="pt-4">

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Tek } from "lib/teks";
-import { getDifficultyColor } from "lib/teks.utils";
+import { getDifficultyColor } from "lib/utils";
 
 interface TekCardProps {
 	tek: Tek;
@@ -14,7 +14,7 @@ const TekCard: React.FC<TekCardProps> = ({ tek }) => {
 
 	return (
 		<Link
-			href={`/teks/${tek.slug}`}
+			href={`/teks/${tek.slug.current}`}
 			className="block group"
 		>
 			<article className="organic-card p-6 h-full border-l-4 border-[var(--color-electric-blue)]/50">
@@ -73,6 +73,7 @@ const TekCard: React.FC<TekCardProps> = ({ tek }) => {
 				</p>
 
 				{/* Materials Preview */}
+                {tek.materials && tek.materials.length > 0 && (
 				<div className="mb-4">
 					<h4 className="text-sm font-semibold text-[var(--color-forest-brown-dark)] mb-2">
 						Key Materials:
@@ -93,6 +94,7 @@ const TekCard: React.FC<TekCardProps> = ({ tek }) => {
 						)}
 					</div>
 				</div>
+                )}
 
 				{/* Read Tutorial Link */}
 				<div className="pt-2 border-t border-[var(--color-earth-green)]/20">
